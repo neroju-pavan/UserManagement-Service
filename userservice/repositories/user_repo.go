@@ -3,6 +3,7 @@ package repositories
 import (
 	"context"
 	"fmt"
+	"log"
 	"time"
 
 	"test123/errors"
@@ -124,9 +125,6 @@ func (r *UserRepo) GetAllUsers(ctx context.Context) ([]models.User, error) {
 //
 
 func (r *UserRepo) GetUserByID(ctx context.Context, id int) (*models.User, error) {
-	logger.Info("UserRepo.GetUserByID", "fetching user by id", map[string]interface{}{
-		"id": id,
-	})
 
 	query := `
 		SELECT id, name, email, username, mobile_number, created_at
@@ -141,14 +139,13 @@ func (r *UserRepo) GetUserByID(ctx context.Context, id int) (*models.User, error
 
 	if err != nil {
 		if err == pgx.ErrNoRows {
-			logger.Warn("UserRepo.GetUserByID", "user not found", map[string]interface{}{"id": id})
+
 			return nil, errors.ErrUserNotFound
 		}
-		logger.Error("UserRepo.GetUserByID", "db error", map[string]interface{}{
-			"error": err.Error(),
-		})
+
 		return nil, fmt.Errorf("%w: %v", errors.ErrDatabaseFailure, err)
 	}
+	log.Println(u.Email)
 
 	return &u, nil
 }

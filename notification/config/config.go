@@ -70,8 +70,8 @@ var DefaultConfig = Config{
 	SMTP: SMTP{
 		Host:     "smtp.gmail.com",
 		Port:     587,
-		 Email:    "nerojukumar@gmail.com",
-		Password: "ebef dsts ikcd uvwx",
+		 Email:    "nerojupavan3@gmail.com",
+		Password: "imgw pczu focz oefw",
 	},
 }
 

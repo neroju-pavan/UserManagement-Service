@@ -129,12 +129,10 @@ func (s *UserService) Get(ctx context.Context) ([]models.User, error) {
 
 func (s *UserService) GetUserByID(ctx context.Context, id int) (*models.User, error) {
 
-	logger.Info("GetUserByID", "Fetching user", map[string]interface{}{
-		"id": id,
-	})
+	
 
 	if id <= 0 {
-		logger.Warn("GetUserByID", "Invalid user ID", map[string]interface{}{"id": id})
+		
 		return nil, fmt.Errorf("%w: invalid user ID", errors.ErrMissingField)
 	}
 

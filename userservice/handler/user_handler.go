@@ -1,7 +1,9 @@
+
 package handler
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 	"strconv"
 
@@ -281,14 +283,13 @@ func (h *UserHandlers) GetUserByUsername(w http.ResponseWriter, r *http.Request)
 		"id": user.ID,
 	})
 
-	utils.RespondJSON(w, http.StatusOK, map[string]interface{}{
-		"username": user.Username,
-		"id":       user.ID,
-	})
+	utils.RespondJSON(w, http.StatusOK, user)
+
 }
 
 func (h *UserHandlers) GetUserById(w http.ResponseWriter, r *http.Request) {
 	// Extract "id" from URL parameters
+	log.Println("GetUserById: request received")
 	idStr := chi.URLParam(r, "Id")
 	if idStr == "" {
 		utils.RespondJSON(w, http.StatusBadRequest, map[string]string{"error": "user Id is required"})
@@ -310,4 +311,24 @@ func (h *UserHandlers) GetUserById(w http.ResponseWriter, r *http.Request) {
 
 	// Respond with user data
 	utils.RespondJSON(w, http.StatusOK, user)
+}
+
+// ----------------------------
+// GET USER BY USERNAME
+// ----------------------------
+func (h *UserHandlers) GetUserByEmail(w http.ResponseWriter, r *http.Request) {
+
+	email := chi.URLParam(r, "email")
+	log.Println("GetUserByEmail: request received for email ", email)
+	user, err := h.UserService.GetByUserByEmail(r.Context(), email)
+	if err != nil {
+
+		utils.RespondJSON(w, http.StatusNotFound, map[string]string{
+			"error": "user not found",
+		})
+		return
+	}
+
+	utils.RespondJSON(w, http.StatusOK, user)
+
 }

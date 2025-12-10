@@ -55,6 +55,7 @@ func (s *Server) Listen(ctx context.Context, port string) error {
 			r.Post("/logout", s.authHandler.LogoutHandler)
 			r.Post("/access-token", s.authHandler.GenerateAccessTokenHandler)
 			// r.Post("/reset-token", s.authHandler.GenerateResetTokenRequest)
+			//this is test branch
 		})
 		r.Route("/users", func(r chi.Router) {
 

@@ -12,10 +12,10 @@ type AuthorizeService struct {
 	Cache *redis.Client
 }
 
-func NewAuthorizeService(db *pgxpool.Pool, rdb *redis.Client) *AuthorizeService {
+func NewAuthorizeService(db *pgxpool.Pool, cache *redis.Client) *AuthorizeService {
 	return &AuthorizeService{
 		DB:    db,
-		Cache: rdb,
+		Cache: cache,
 	}
 }
 

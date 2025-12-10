@@ -29,7 +29,7 @@ func Connect(ctx context.Context, cfg config.Config) (*pgxpool.Pool, error) {
 		return nil, fmt.Errorf("failed to connect to PostgreSQL: %w", err)
 	}
 
-	fmt.Println("✅ Connected to PostgreSQL successfully!")
+	fmt.Println(" Connected to PostgreSQL successfully!")
 	return pool, nil
 
 }

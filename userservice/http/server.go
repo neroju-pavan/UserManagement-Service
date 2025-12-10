@@ -11,7 +11,6 @@ import (
 	//"test123/config"
 	"test123/handler"
 	kafka "test123/kafka/producers"
-	middlewares "test123/middleware"
 	"test123/service"
 	"test123/utils/jwt"
 
@@ -85,7 +84,7 @@ func (s *Server) Listen(ctx context.Context, addr string) error {
 	// Create handlers (Dependency Injection)
 	userHandler := handler.NewUserHandler(s.UserService)
 	profileHandler := handler.NewProfileHandler(s.ProfileService)
-	authHandler := handler.NewAuthHandler(s.AuthService)
+	authHandler := handler.NewAuthHandler(s.AuthService, s.AuthorizseService)
 	adminHandler := handler.NewAdminHandler(s.RoleService, s.UserRoleService, s.UserService)
 
 	r := chi.NewRouter()
@@ -95,15 +94,18 @@ func (s *Server) Listen(ctx context.Context, addr string) error {
 	r.Use(middleware.Recoverer)
 
 	// API group
-	r.Route("/api/v1/", func(r chi.Router) {
+	r.Route("/api/v1", func(r chi.Router) {
 
 		r.Route("/users", func(r chi.Router) {
-			r.With(middlewares.AuthMiddleware(s.AuthService), middlewares.RequirePermission(s.AuthorizseService, "user.read.self")).Get("/{Id}", userHandler.GetUserById)
+			r.Get("/{Id}", userHandler.GetUserById)
 			r.Post("/", userHandler.CreateUser)
+
+			r.Get("/username/{email}", userHandler.GetUserByEmail)
 			r.Post("/{username}/check", userHandler.CheckUsernameHandler)
-			r.With(middlewares.AuthMiddleware(s.AuthService), middlewares.RequirePermission(s.AuthorizseService, "user.read.all")).Get("/all", userHandler.GetAllUsers)
-			r.With(middlewares.AuthMiddleware(s.AuthService), middlewares.RequirePermission(s.AuthorizseService, "user.update.self")).Put("/{Id}", userHandler.UpdateUser)
-			r.With(middlewares.AuthMiddleware(s.AuthService), middlewares.RequirePermission(s.AuthorizseService, "user.delete.self")).Delete("/{Id}", userHandler.DeleteUser)
+			r.Get("/user/{username}", userHandler.GetUserByUsername)
+			r.Get("/all", userHandler.GetAllUsers)
+			r.Put("/{Id}", userHandler.UpdateUser)
+			r.Delete("/{Id}", userHandler.DeleteUser)
 
 			// Profile routes nested under a user
 			r.Route("/{id}/profile", func(r chi.Router) {
@@ -111,6 +113,7 @@ func (s *Server) Listen(ctx context.Context, addr string) error {
 				r.Get("/", profileHandler.GetProfile)
 			})
 		})
+
 		// Auth routes under /api/test/auth
 		r.Route("/auth", func(r chi.Router) {
 			r.Post("/generate-token", authHandler.GenerateResetToken)
@@ -118,10 +121,11 @@ func (s *Server) Listen(ctx context.Context, addr string) error {
 			r.Post("/login", authHandler.Login)
 			r.Post("/logout", authHandler.WipeOutSession)
 			r.Post("/access-token", authHandler.GenerateAccessToken)
+			r.Get("/permissions/{Id}", authHandler.FetchRolesAndPermissions)
 		})
 
 		r.Route("/admin", func(r chi.Router) {
-			r.Use(middlewares.AuthMiddleware(s.AuthService), middlewares.RequirePermission(s.AuthorizseService, "role.assign"))
+
 			r.Post("/", adminHandler.CreateRole)
 			r.Post("/assign-role", adminHandler.AddRoleToUser)
 			r.Delete("/user/{Id}", adminHandler.DeleteUser)
