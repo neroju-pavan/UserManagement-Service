@@ -2,6 +2,7 @@ package handler
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 
 	requests "gateway/models/user"
@@ -69,6 +70,7 @@ func (h *UserHandler) GetUserByEmail(w http.ResponseWriter, r *http.Request) {
 
 func (h *UserHandler) CheckUsernameHandler(w http.ResponseWriter, r *http.Request) {
 	username := chi.URLParam(r, "username")
+	log.Println("hi")
 	if username == "" {
 		utils.RespondError(w, http.StatusBadRequest, "missing username")
 		return

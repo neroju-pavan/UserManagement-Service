@@ -29,15 +29,16 @@ type Kafka struct {
 
 var DefaultConfig Config = Config{
 
-	Listen: "localhost:8080",
+	Listen: ":8080",
 	Hosts: ServiceHosts{
-		US: "http://localhost:8083",
+		US: ":8083",
 	},
 	JWT: JWT{
 		SecretKey: "Pavan@31234",
 	},
 	Redis: Redis{
-		Host:     "localhost",
+		Host: "redis", //docker
+		//Host:     "localhost",
 		Port:     6379,
 		Password: "",
 		DB:       0,

@@ -54,34 +54,48 @@ func (s *Server) Listen(ctx context.Context, port string) error {
 			r.Post("/login", s.authHandler.LoginHandler)
 			r.Post("/logout", s.authHandler.LogoutHandler)
 			r.Post("/access-token", s.authHandler.GenerateAccessTokenHandler)
-			// r.Post("/reset-token", s.authHandler.GenerateResetTokenRequest)
-			//this is test branch
+			r.Post("/token-gen", s.authHandler.GenerateResetTokenRequest)
+
 		})
 		r.Route("/users", func(r chi.Router) {
 
-		
-			r.Get("/{Id}", s.userHandler.GetUserById)
+			// Get user by ID (self read)
+			r.With(middlewares.AuthMiddleWare(s.authsvc),
+				middlewares.RequirePermission(s.Authorize, "user.read.self")).
+				Get("/{Id}", s.userHandler.GetUserById)
 
-			// /api/v1/users
-			r.Post("/", s.userHandler.CreateUser)
+			// Create user (admin permission)
+			r.With(middlewares.AuthMiddleWare(s.authsvc),
+				middlewares.RequirePermission(s.Authorize, "user.create.all")).
+				Post("/", s.userHandler.CreateUser)
 
-			// /api/v1/users/username/{email}
-			r.Get("/username/{email}", s.userHandler.GetUserByEmail)
+			// Get user by email (admin permission)
+			r.With(middlewares.AuthMiddleWare(s.authsvc),
+				middlewares.RequirePermission(s.Authorize, "user.view.all")).
+				Get("/username/{email}", s.userHandler.GetUserByEmail)
 
-			// /api/v1/users/{username}/check
+			// Public route: check username
 			r.Post("/{username}/check", s.userHandler.CheckUsernameHandler)
 
-			// /api/v1/users/user/{username}
-			r.Get("/user/{username}", s.userHandler.GetUserByUsername)
+			// Get user by username (self read or admin)
+			r.With(middlewares.AuthMiddleWare(s.authsvc),
+				middlewares.RequirePermission(s.Authorize, "user.read.self")).
+				Get("/user/{username}", s.userHandler.GetUserByUsername)
 
-			// /api/v1/users/all
-			r.Get("/all", s.userHandler.GetAllUsers)
+			// Get all users (admin)
+			r.With(middlewares.AuthMiddleWare(s.authsvc),
+				middlewares.RequirePermission(s.Authorize, "user.view.all")).
+				Get("/all", s.userHandler.GetAllUsers)
 
-			// /api/v1/users/{Id}
-			r.Put("/{Id}", s.userHandler.UpdateUser)
+			// Update user (self update)
+			r.With(middlewares.AuthMiddleWare(s.authsvc),
+				middlewares.RequirePermission(s.Authorize, "user.update.self")).
+				Put("/{Id}", s.userHandler.UpdateUser)
 
-			// /api/v1/users/{Id}
-			r.Delete("/{Id}", s.userHandler.DeleteUser)
+			// Delete user (self delete)
+			r.With(middlewares.AuthMiddleWare(s.authsvc),
+				middlewares.RequirePermission(s.Authorize, "user.delete.self")).
+				Delete("/{Id}", s.userHandler.DeleteUser)
 		})
 
 	})

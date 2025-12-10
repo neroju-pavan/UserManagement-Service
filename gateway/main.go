@@ -54,6 +54,8 @@ func main() {
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
+	//if load sucess send yaml
+	//else defalutl
 
 	cfg := config.DefaultConfig
 	log.Println("initilaizng server")
